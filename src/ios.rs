@@ -154,6 +154,16 @@ impl Ios {
             let s = std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], PORT).into(), Duration::from_secs(2)).map_err(|e| format!("agent: {e}"))?;
             return Ok(Conn::Tcp(s));
         }
+        // Over Wi-Fi: $QAPILOT_IOS_HOST = the iPhone's LAN address (same network as the Mac); the agent listens on
+        // every interface, so this works while USB data is off (e.g. after the phone locked).
+        if let Ok(host) = std::env::var("QAPILOT_IOS_HOST") {
+            let addr = std::net::ToSocketAddrs::to_socket_addrs(&(host.as_str(), PORT))
+                .map_err(|e| format!("QAPILOT_IOS_HOST {host}: {e}"))?
+                .next()
+                .ok_or(format!("QAPILOT_IOS_HOST {host}: no address"))?;
+            let s = std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(3)).map_err(|e| format!("agent over Wi-Fi ({host}): {e}"))?;
+            return Ok(Conn::Tcp(s));
+        }
         let id = mux_device(&self.udid)?;
         let mut s = UnixStream::connect("/var/run/usbmuxd").map_err(|e| format!("usbmuxd: {e}"))?;
         let port = PORT.to_be() as u32; // usbmuxd wants the port in network byte order
