@@ -112,6 +112,10 @@ pub fn parse(xml: &str) -> Screen {
                         _ => {}
                     }
                 }
+                // Android shows a password's last character for a moment ("•••4"): none of it reaches the reader.
+                if el.password {
+                    el.text = "•".repeat(el.text.chars().count());
+                }
                 let [l, t, rr, b] = el.bounds;
                 if l == 0 && t == 0 && rr > out.width {
                     out.width = rr;
@@ -252,6 +256,14 @@ mod tests {
         assert_eq!(s.broken, 1);
         assert_eq!(s.elements.iter().map(|e| e.r#ref.as_str()).collect::<Vec<_>>(), ["e1", "e2", "e3", "e4"]);
         assert!(s.render(None).contains("e3 *  |  | Login"));
+    }
+
+    #[test]
+    fn a_password_is_never_read() {
+        let xml = r#"<hierarchy><node text="•••4" resource-id="pw" class="android.widget.EditText" package="com.example.app" content-desc="" clickable="true" password="true" bounds="[0,100][600,200]" /></hierarchy>"#;
+        let s = parse(xml);
+        assert_eq!(s.elements[0].text, "••••");
+        assert!(s.elements[0].password);
     }
 
     #[test]
