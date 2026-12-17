@@ -144,6 +144,18 @@ const result = await run({ dir: 'runs/PRJ-1-…', app, appDir, user: 'user1', so
 `run()` takes hooks for whatever is special about your setup: `installCmd`, `onboardCmd`, `notes`, `login`, and
 `claude` (`model`, `timeoutMinutes`, `allowBash` for your own scripts, `cwd`). See [runner/run.mjs](runner/run.mjs).
 
+## Try it on the test app
+
+`test-app/` is a small Android app to try qapilot on: a login (any name, password `1234`), Greek text, a list of 40
+rows, a dialog, and two bugs the audit finds. It is built with the Android SDK alone:
+
+```sh
+adb install -r "$(test-app/build.sh)"
+bin/qapilot do "launch io.qapilot.testapp" "tap id:username" "type demo" "tap id:password" "type 1234" \
+  "hidekb" "tap Log in" "wait Welcome, demo" "tap id:search" "type Γεια σου κόσμε" "hidekb" "scroll Row 35" "tap Row 35"
+bin/qapilot audit
+```
+
 ## Data
 
 `$QAPILOT_HOME` (default `~/.qapilot`): `nav/<package>.json` (learned screen paths), `figma/` (screen → frame map,

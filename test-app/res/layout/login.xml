@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical" android:padding="24dp">
+    <TextView android:id="@+id/greeting" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Καλώς ήρθες" android:textSize="28sp" />
+    <TextView android:id="@+id/subtitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp" android:text="Log in to the qapilot test app" />
+    <EditText android:id="@+id/username" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:hint="Username" android:inputType="text" />
+    <EditText android:id="@+id/password" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:hint="Password" android:inputType="textPassword" />
+    <TextView android:id="@+id/error" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#C62828" android:visibility="gone" />
+    <Button android:id="@+id/login" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:text="Log in" />
+</LinearLayout>
