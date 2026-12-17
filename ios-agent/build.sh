@@ -71,7 +71,8 @@ plutil -replace CFBundleName -string QapilotAgent-Runner "$RUNNER/Info.plist"
 plutil -replace CFBundleExecutable -string QapilotAgent-Runner "$RUNNER/Info.plist"
 mkdir -p "$RUNNER/Frameworks"
 for f in XCTest XCUIAutomation Testing; do cp -R "$PLAT/Developer/Library/Frameworks/$f.framework" "$RUNNER/Frameworks/"; done
-for f in XCTestCore XCTestSupport XCUnit XCTAutomationSupport; do cp -R "$PLAT/Developer/Library/PrivateFrameworks/$f.framework" "$RUNNER/Frameworks/"; done
+# XCUnit is gone from Xcode 27.2: copy the private frameworks this Xcode has
+for f in XCTestCore XCTestSupport XCUnit XCTAutomationSupport; do [ -d "$PLAT/Developer/Library/PrivateFrameworks/$f.framework" ] && cp -R "$PLAT/Developer/Library/PrivateFrameworks/$f.framework" "$RUNNER/Frameworks/"; done
 cp "$PLAT/Developer/usr/lib/libXCTestSwiftSupport.dylib" "$RUNNER/Frameworks/"
 
 # 3. Signing (a real iPhone only): a wildcard profile listing the phone + an identity whose certificate it contains.
