@@ -1,7 +1,7 @@
 //! qapilot — a fast driver for Android (emulator / phone) and iOS (iPhone / simulator), for testing mobile apps by hand,
 //! from scripts or from an AI agent (MCP).
-//! It talks to the adb server's socket and to Maestro's on-device driver over gRPC directly (no JVM per call):
-//! a screen read is ~0.2 s and works on animated screens.
+//! It talks to the adb server's socket and to its own on-device agent (android-agent/, run by app_process — nothing
+//! installed): a screen read takes a few milliseconds and works on animated screens.
 //!
 //!   qapilot screen                         every visible element (e12 * id | text | desc [bounds]) + fingerprint
 //!   qapilot do "<step>" ["<step>" …]       run steps in one go, stop at the first failure, print the final screen
@@ -10,7 +10,7 @@
 //!                                          clipped / truncated text, wrong language, overlapping targets
 //!   qapilot shot <file.png|file.jpg>       screenshot (.jpg = 540 px wide)
 //!   qapilot snap list|save <name>|load <name>   emulator snapshots
-//!   qapilot up | release                   start / stop the on-device driver (release before `maestro test`)
+//!   qapilot up | release                   start / stop the on-device agent (release frees the device for another tool)
 //!   qapilot mcp                            MCP server on stdio (tools: screen, do, screenshot, audit, snapshot, release, design)
 //!   qapilot bench                          timings of the basic operations
 //!   qapilot design --figma <frame.png> [--figma-meta <get_metadata.xml>] [--figma-scale 1] [--figma-name <node>]

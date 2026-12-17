@@ -116,7 +116,7 @@ async function main(argv) {
   if (!a.fg) {
     fs.mkdirSync(dir, { recursive: true });
     const out = fs.openSync(path.join(dir, 'run.log'), 'a');
-    // Its own process group: stopping a run kills the group (runner, agent, Maestro) and nothing else.
+    // Its own process group: stopping a run kills the group (runner, the agent and what they started) and nothing else.
     spawn(process.execPath, [fileURLToPath(import.meta.url), ...argv, '--fg'], { detached: true, stdio: ['ignore', out, out], env: { ...process.env, QAPILOT_RUN_DIR: dir } }).unref();
     console.log(`${path.basename(dir)} ${a.cmd === 'resume' ? 'resumed with your answer' : 'running'} in the background\n  log:    ${path.join(dir, 'run.log')}\n  report: ${path.join(dir, 'report.md')}`);
     return;

@@ -1,4 +1,4 @@
-//! One device, whichever platform: Android (emulator or phone through adb + Maestro's on-device gRPC driver) or iOS
+//! One device, whichever platform: Android (emulator or phone through adb + qapilot's own agent, android-agent/) or iOS
 //! (iPhone or simulator through the qapilot agent). The session, the MCP tools and the design check only talk to this.
 use crate::driver::Driver;
 use crate::ios::{self, Ios};

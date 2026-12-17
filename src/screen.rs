@@ -46,7 +46,7 @@ pub struct Screen {
     pub width: i32,
     pub height: i32,
     pub elements: Vec<El>,
-    /// elements left out because their bounds are broken (bottom above top) — Maestro/uiautomator cannot tap them
+    /// elements left out because their bounds are broken (bottom above top) — nothing can tap them
     pub broken: usize,
     /// The soft keyboard's keys when it is up (Android): its window is not the app's screen, so its ~60 nodes stay
     /// out of `elements`, the fingerprint and what Claude reads; `digits` still taps them.

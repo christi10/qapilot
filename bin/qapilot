@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN="$ROOT/target/release/qapilot"
-if [ ! -x "$BIN" ] || [ -n "$(find "$ROOT/src" "$ROOT/Cargo.toml" -newer "$BIN" -print -quit 2>/dev/null)" ]; then
+if [ ! -x "$BIN" ] || [ -n "$(find "$ROOT/src" "$ROOT/android-agent" "$ROOT/Cargo.toml" -newer "$BIN" -print -quit 2>/dev/null)" ]; then
   CARGO="$(command -v cargo || echo "$HOME/.cargo/bin/cargo")"
   "$CARGO" build --release --quiet --manifest-path "$ROOT/Cargo.toml" >&2
 fi

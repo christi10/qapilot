@@ -118,9 +118,9 @@ function sh(cmd, args, env, { timeoutMs = 20 * 60_000, cwd } = {}) {
   });
 }
 
-/** The environment the device tools, Maestro and the agent run with: SDK tools on PATH, the device, the test user. */
+/** The environment the device tools and the agent run with: SDK tools on PATH, the device, the test user. */
 async function runEnv(o) {
-  const env = { ...(o.env || process.env), MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true' };
+  const env = { ...(o.env || process.env) };
   env.PATH = [path.join(SDK, 'platform-tools'), path.join(SDK, 'emulator'), '/opt/homebrew/bin', '/usr/local/bin', env.PATH].join(':');
   if (!env.JAVA_HOME) {
     const r = await exec('/usr/libexec/java_home', [], { timeout: 10_000 });
@@ -135,8 +135,8 @@ async function runEnv(o) {
 function claudeArgs(o, dir, device, resume, sessionId) {
   const c = o.claude || {};
   const allowed = [
-    'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'mcp__qapilot', 'mcp__maestro', 'mcp__figma',
-    'Bash(maestro:*)', 'Bash(adb:*)', 'Bash(node:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)', 'Bash(mv:*)', 'Bash(sleep:*)', 'Bash(date:*)',
+    'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill', 'mcp__qapilot', 'mcp__figma',
+    'Bash(adb:*)', 'Bash(node:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'Bash(mkdir:*)', 'Bash(cp:*)', 'Bash(mv:*)', 'Bash(sleep:*)', 'Bash(date:*)',
     ...[QAPILOT, FIGMA_PNG, ...(c.allowBash || [])].map((b) => `Bash(${b}:*)`),
   ];
   // The device's app data is the test user's onboarding: never wiped by a test.
@@ -209,7 +209,7 @@ function finish(dir, meta, code) {
  *   env            the run's environment: TEST_PASSWORD, TEST_PIN, TEST_PIN_<ID>, QAPILOT_OTP_CMD, QAPILOT_HOME…
  *   notes, login   a Markdown file with what the agent must know about the app; how to get past its login
  *   installCmd     argv for `install` (default: the profile's `install`), run with APP_ID, CHANNEL, DEVICE set
- *   onboardCmd     argv for `onboard` (default: `maestro test` of the profile's `onboarding` flow)
+ *   onboardCmd     argv for `onboard` (default: `qapilot do --file` of the profile's `onboarding` steps)
  *   claude         { model, timeoutMinutes, cwd, allowBash, allowedTools, addDirs, figma }
  * Returns the normalised result.
  */
@@ -279,7 +279,7 @@ export async function run(o) {
       }
     }
     if (o.onboard && !restored && !ios) {
-      const onboardCmd = o.onboardCmd || (app.onboarding ? ['maestro', '--device', meta.device, 'test', '--no-reinstall-driver', path.resolve(o.appDir || '.', app.onboarding), '-e', `APP_ID=${app.package}`, '-e', `TEST_USER=${o.user}`] : null);
+      const onboardCmd = o.onboardCmd || (app.onboarding ? [QAPILOT, 'do', '--file', path.resolve(o.appDir || '.', app.onboarding)] : null);
       if (!onboardCmd) throw new Error(`${meta.appName} has no onboarding flow (profile → onboarding)`);
       log(`onboarding ${o.user}`);
       const ok = await sh(onboardCmd[0], onboardCmd.slice(1), { ...env, APP_ID: app.package, RUN_ID: `${id}-onboarding`, OUT: path.join(dir, 'onboarding') }, { cwd: o.appDir });
@@ -298,9 +298,8 @@ export async function run(o) {
     const data = home(env);
     writeJson(path.join(dir, 'mcp.json'), {
       mcpServers: {
-        // qapilot drives the device (fast screen reads, batches of steps, OTPs); Maestro is kept for flows.
+        // qapilot drives the device: fast screen reads, batches of steps, OTPs, snapshots, design checks.
         qapilot: { command: QAPILOT, args: ['mcp'], env: { DEVICE: meta.device, QAPILOT_HOME: data, QAPILOT_JOURNAL: path.join(dir, 'steps.jsonl'), ...(ios ? { QAPILOT_IOS_APPS: meta.package } : {}) } },
-        ...(ios ? {} : { maestro: { command: 'maestro', args: ['mcp', '--working-dir', o.appDir || dir], env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true' } } }),
         // Same name and URL as a Figma MCP server of your own, so the run reuses its login.
         ...(figmaOn ? { figma: FIGMA_MCP } : {}),
       },

@@ -5,18 +5,18 @@ an unattended AI tester that uses it: give it bugs to re-test, a flow in plain w
 real device the way a careful tester would, then writes a report with screenshots, a verdict per issue, a
 measured design check against Figma and a bug report per problem it found.
 
-- **Driver** (Rust, one binary): reads a screen in ~0.1 s (works on animated screens), taps in ~20 ms, runs a whole
-  intent in one call, waits for the screen to settle by itself, learns the paths between screens (`goto Cart`).
-  Android emulator or phone over adb and Maestro's on-device driver (no JVM per call); iPhone and iOS simulator
-  through its own XCTest agent.
+- **Driver** (Rust, one binary): reads a screen in a few milliseconds (works on animated screens), taps in ~30 ms,
+  runs a whole intent in one call, waits for the screen to settle by itself, learns the paths between screens
+  (`goto Cart`). Android emulator or phone over adb and its own on-device agent — a small Java server that
+  `app_process` runs, nothing installed on the device; iPhone and iOS simulator through its own XCTest agent.
 - **Design check**: the live screen against its Figma frame, measured in dp in under a second — gaps, heights,
   margins, content cut off at the edge, text colours (CIEDE2000) — with a FIGMA | APP picture per difference.
   `cross` puts the same frame on Android and iOS side by side.
 - **Audit**: tree checks of a screen in milliseconds, the same answer every run — values that never reached the
   screen (`undefined`, `{{name}}`, translation keys), unlabelled or tiny tap targets, clipped or truncated text,
   text in the other language, overlapping tap targets.
-- **Runner** (Node, no dependencies): starts [Claude Code](https://claude.com/claude-code) with the driver, Maestro
-  and Figma as MCP servers and a tester's playbook, unattended, and collects `report.md` + `result.json`.
+- **Runner** (Node, no dependencies): starts [Claude Code](https://claude.com/claude-code) with the driver and Figma
+  as MCP servers and a tester's playbook, unattended, and collects `report.md` + `result.json`.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ macOS (the iOS parts need Xcode; the Android parts need the Android SDK), and:
 | | For | Install |
 |---|---|---|
 | Rust (cargo) | building the driver (the launcher builds it on first use) | https://rustup.rs |
-| Android SDK platform-tools + an emulator, Maestro CLI | Android (qapilot installs Maestro's on-device driver from your Maestro) | Android Studio · `brew install maestro` |
+| Android SDK (platform-tools, a platform, build-tools) + a JDK, and an emulator or phone | Android (the agent is built on first use with javac + d8 and pushed to the device) | Android Studio |
 | Xcode, a development identity + a wildcard provisioning profile that lists the phone | a real iPhone | Xcode → Settings → Accounts |
 | Node.js ≥ 20 and Claude Code, logged in | the runner | `curl -fsSL https://claude.ai/install.sh \| bash` |
 | Figma MCP server (optional) | design checks in runs | https://mcp.figma.com/mcp |
@@ -125,8 +125,8 @@ The agent never writes to your tracker; export the issues, run, and file the fin
 in `~/.qapilot/figma/cache`); `testData` (what each test user has — a run switches users through emulator snapshots
 `<app>-<user>` when an issue needs data the first one lacks); `login` (how to get past the app's login);
 `notesFile` (what the agent must know about the app: element ids, known bugs, traps); `sameWords` (brand words the
-language check must not flag); `onboarding` (a Maestro flow that logs a fresh user in — `--onboard`, then saved as a
-snapshot); `install` (a command that installs the latest build — `--install`, run with `APP_ID`, `CHANNEL`, `DEVICE`).
+language check must not flag); `onboarding` (a qapilot `.steps` flow that logs a fresh user in — `--onboard`, then
+saved as a snapshot); `install` (a command that installs the latest build — `--install`, run with `APP_ID`, `CHANNEL`, `DEVICE`).
 
 **Environment**: `TEST_PASSWORD`, `TEST_PIN` (the test user), `TEST_PIN_<USER>` (the others), `QAPILOT_OTP_CMD`,
 `DEVICE`, `QAPILOT_AVD` (the emulator to boot when it is not running), `QAPILOT_HOME` (data, default `~/.qapilot`).
@@ -147,7 +147,8 @@ const result = await run({ dir: 'runs/PRJ-1-…', app, appDir, user: 'user1', so
 ## Data
 
 `$QAPILOT_HOME` (default `~/.qapilot`): `nav/<package>.json` (learned screen paths), `figma/` (screen → frame map,
-frame index, cached frames), `snapshots.json`, `install-check.json`, `ios-agent/<udid>/` (agent builds), `runs/`.
+frame index, cached frames), `snapshots.json`, `install-check.json`, `android-agent/` and `ios-agent/<udid>/`
+(agent builds), `runs/`.
 
 ## Development
 

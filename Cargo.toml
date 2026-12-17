@@ -9,10 +9,6 @@ readme = "README.md"
 publish = false
 
 [dependencies]
-tokio = { version = "1", features = ["rt", "net", "time", "macros", "io-util"] }
-h2 = "0.4"
-http = "1"
-bytes = "1"
 quick-xml = "0.36"
 regex = "1"
 serde = { version = "1", features = ["derive"] }

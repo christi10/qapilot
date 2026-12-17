@@ -13,7 +13,7 @@ fn tools() -> Value {
         { "name": "screenshot", "description": "A screenshot to look at (540 px wide JPEG). Pass `save` (a .png path) to also keep a full-size copy as evidence.", "inputSchema": { "type": "object", "properties": { "save": { "type": "string" } } } },
         { "name": "audit", "description": "Tree checks of the CURRENT screen, the same answer every run, in milliseconds: values that never reached the screen (`undefined`, `{{name}}`, a translation key), tap targets with no accessibility label, tap targets under 24 dp (certain) or under the platform minimum (to look at), texts cut off at the screen edge or with an ellipsis, texts in the other language than the screen, overlapping tap targets. Findings are tagged [kind | CERTAIN/UNCERTAIN | rule] with the element and its selector. Run it once on every screen you visit. Pass `save` (a .json path) to keep the findings for the report.", "inputSchema": { "type": "object", "properties": { "save": { "type": "string" } } } },
         { "name": "snapshot", "description": "Emulator snapshots: `list`, `save <name>` (e.g. after logging a test user in), `load <name>` (back to that exact state in seconds — no onboarding).", "inputSchema": { "type": "object", "properties": { "action": { "type": "string", "enum": ["list", "save", "load"] }, "name": { "type": "string" } }, "required": ["action"] } },
-        { "name": "release", "description": "Stops the on-device driver so a Maestro flow (`maestro test`) can take the device. The next screen/do call starts it again by itself.", "inputSchema": { "type": "object", "properties": {} } },
+        { "name": "release", "description": "Stops the on-device agent so another automation tool can take the device. The next screen/do call starts it again by itself.", "inputSchema": { "type": "object", "properties": {} } },
         { "name": "design", "description": "Design check of the CURRENT screen (or a saved screenshot) against its Figma frame, measured deterministically in dp in < 1 s: visual blocks are found on both sides and aligned (sections that exist on one side only, e.g. an empty state, are skipped and noted), then gaps between neighbouring blocks, heights, left margins, content cut off at the screen edge and text colours (CIEDE2000) are compared. With the Figma metadata (get_metadata XML saved to a file) and the live app tree, gaps are measured on layout boxes — the numbers design bugs quote. Returns findings tagged [category | CERTAIN/UNCERTAIN] and writes design.json, design.png (overview) and one FIGMA | APP picture per finding into `out`. CERTAIN findings are measurements you can report; look at the picture of an UNCERTAIN one before reporting it.", "inputSchema": { "type": "object", "properties": {
             "figma": { "type": "string", "description": "the Figma frame PNG (get_screenshot of the frame, saved with figma-png)" },
             "figma_meta": { "type": "string", "description": "the frame's get_metadata XML saved to a file (optional, gives element names and layout boxes)" },
@@ -83,7 +83,7 @@ fn call(s: &mut Session, serial: &str, name: &str, args: &Value) -> Result<Value
         }
         "release" => {
             s.d.release()?;
-            Ok(text("driver stopped — Maestro can use the device now".into()))
+            Ok(text("agent stopped — another tool can use the device now".into()))
         }
         other => Err(format!("unknown tool {other}")),
     }
