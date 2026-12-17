@@ -154,6 +154,22 @@ enum Handler {
             let dist = hypot(x2 - x1, y2 - y1)
             point(x1, y1).press(forDuration: 0.05, thenDragTo: point(x2, y2), withVelocity: XCUIGestureVelocity(rawValue: max(dist / CGFloat(d), 100)), thenHoldForDuration: 0.05)
             return json(["ok": true])
+        case "/doubletap":
+            // VoiceOver: activates the focused element
+            guard let x = num("x"), let y = num("y") else { return fail("x, y missing") }
+            point(x, y).doubleTap()
+            return json(["ok": true])
+        case "/flick":
+            // VoiceOver: one-finger flick right/left = next/previous element, up/down = adjust
+            let e = app()
+            switch req["dir"] as? String ?? "" {
+            case "right": e.swipeRight(velocity: .fast)
+            case "left": e.swipeLeft(velocity: .fast)
+            case "up": e.swipeUp(velocity: .fast)
+            case "down": e.swipeDown(velocity: .fast)
+            default: return fail("dir must be right, left, up or down")
+            }
+            return json(["ok": true])
         case "/type":
             guard let t = req["text"] as? String else { return fail("text missing") }
             app().typeText(t)
